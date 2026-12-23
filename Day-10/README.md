@@ -28,7 +28,7 @@ Inserts a single document into a collection.
 ```js
 const result = await db.collection("users").insertOne({
   name: "Rahul",
-  age: 25
+  age: 25,
 });
 
 console.log(result.insertedId);
@@ -42,7 +42,7 @@ Inserts multiple documents into a collection.
 const result = await db.collection("users").insertMany([
   { name: "Rahul", age: 25 },
   { name: "Amit", age: 28 },
-  { name: "Priya", age: 23 }
+  { name: "Priya", age: 23 },
 ]);
 
 console.log(result.insertedIds);
@@ -50,11 +50,11 @@ console.log(result.insertedIds);
 
 **Difference:**
 
-| insertOne() | insertMany() |
-|---|---|
-| Inserts one document | Inserts multiple documents |
-| Returns insertedId | Returns insertedIds |
-| Used for single insertion | Used for bulk insertion |
+| insertOne()               | insertMany()               |
+| ------------------------- | -------------------------- |
+| Inserts one document      | Inserts multiple documents |
+| Returns insertedId        | Returns insertedIds        |
+| Used for single insertion | Used for bulk insertion    |
 
 ---
 
@@ -65,9 +65,7 @@ console.log(result.insertedIds);
 Returns a cursor containing matching documents.
 
 ```js
-const users = await db.collection("users")
-  .find()
-  .toArray();
+const users = await db.collection("users").find().toArray();
 
 console.log(users);
 ```
@@ -77,8 +75,7 @@ console.log(users);
 Returns only the first matching document or `null`.
 
 ```js
-const user = await db.collection("users")
-  .findOne({ name: "Rahul" });
+const user = await db.collection("users").findOne({ name: "Rahul" });
 
 console.log(user);
 ```
@@ -94,52 +91,51 @@ MongoDB provides update operators to modify document fields.
 ### $set – Update a field
 
 ```js
-await db.collection("products").updateOne(
-  { name: "Laptop" },
-  { $set: { price: 55000 } }
-);
+await db
+  .collection("products")
+  .updateOne({ name: "Laptop" }, { $set: { price: 55000 } });
 ```
 
 ### $inc – Increase or decrease a number
 
 ```js
-await db.collection("products").updateOne(
-  { name: "Laptop" },
-  { $inc: { stock: 5 } }
-);
+await db
+  .collection("products")
+  .updateOne({ name: "Laptop" }, { $inc: { stock: 5 } });
 ```
 
 Decrease stock:
 
 ```js
-{ $inc: { stock: -1 } }
+{
+  $inc: {
+    stock: -1;
+  }
+}
 ```
 
 ### $unset – Remove a field
 
 ```js
-await db.collection("products").updateOne(
-  { name: "Laptop" },
-  { $unset: { discount: "" } }
-);
+await db
+  .collection("products")
+  .updateOne({ name: "Laptop" }, { $unset: { discount: "" } });
 ```
 
 ### $push – Add an item to an array
 
 ```js
-await db.collection("users").updateOne(
-  { name: "Rahul" },
-  { $push: { skills: "Node.js" } }
-);
+await db
+  .collection("users")
+  .updateOne({ name: "Rahul" }, { $push: { skills: "Node.js" } });
 ```
 
 ### $pull – Remove an item from an array
 
 ```js
-await db.collection("users").updateOne(
-  { name: "Rahul" },
-  { $pull: { skills: "Node.js" } }
-);
+await db
+  .collection("users")
+  .updateOne({ name: "Rahul" }, { $pull: { skills: "Node.js" } });
 ```
 
 ---
@@ -151,10 +147,9 @@ await db.collection("users").updateOne(
 Updates only one matching document.
 
 ```js
-const result = await db.collection("products").updateOne(
-  { category: "Electronics" },
-  { $set: { status: "Active" } }
-);
+const result = await db
+  .collection("products")
+  .updateOne({ category: "Electronics" }, { $set: { status: "Active" } });
 
 console.log(result.matchedCount);
 console.log(result.modifiedCount);
@@ -165,17 +160,16 @@ console.log(result.modifiedCount);
 Updates all matching documents.
 
 ```js
-const result = await db.collection("products").updateMany(
-  { category: "Electronics" },
-  { $set: { status: "Active" } }
-);
+const result = await db
+  .collection("products")
+  .updateMany({ category: "Electronics" }, { $set: { status: "Active" } });
 ```
 
 **Important properties:**
 
-| Property | Meaning |
-|---|---|
-| matchedCount | Number of matching documents |
+| Property      | Meaning                              |
+| ------------- | ------------------------------------ |
+| matchedCount  | Number of matching documents         |
 | modifiedCount | Number of documents actually changed |
 
 Example: If 10 documents match but already contain `status: "Active"`:
@@ -195,7 +189,7 @@ Deletes one matching document.
 
 ```js
 const result = await db.collection("products").deleteOne({
-  name: "Laptop"
+  name: "Laptop",
 });
 
 console.log(result.deletedCount);
@@ -207,7 +201,7 @@ Deletes all matching documents.
 
 ```js
 const result = await db.collection("products").deleteMany({
-  category: "Furniture"
+  category: "Furniture",
 });
 
 console.log(result.deletedCount);
@@ -224,16 +218,17 @@ Projection selects only the fields we need from a document.
 ### Include specific fields
 
 ```js
-const users = await db.collection("users")
+const users = await db
+  .collection("users")
   .find(
     {},
     {
       projection: {
         name: 1,
         email: 1,
-        _id: 0
-      }
-    }
+        _id: 0,
+      },
+    },
   )
   .toArray();
 ```
@@ -241,14 +236,15 @@ const users = await db.collection("users")
 ### Exclude a field
 
 ```js
-const users = await db.collection("users")
+const users = await db
+  .collection("users")
   .find(
     {},
     {
       projection: {
-        password: 0
-      }
-    }
+        password: 0,
+      },
+    },
   )
   .toArray();
 ```
@@ -283,7 +279,8 @@ Descending order:
 Returns only a specified number of documents.
 
 ```js
-const products = await db.collection("products")
+const products = await db
+  .collection("products")
   .find()
   .sort({ price: -1 })
   .limit(5)
@@ -312,7 +309,8 @@ const limit = 10;
 
 const skip = (page - 1) * limit;
 
-const products = await db.collection("products")
+const products = await db
+  .collection("products")
   .find()
   .sort({ _id: 1 })
   .skip(skip)
@@ -322,11 +320,11 @@ const products = await db.collection("products")
 
 ### Pagination example
 
-| Page | Products |
-|---|---|
-| Page 1 | 1–10 |
-| Page 2 | 11–20 |
-| Page 3 | 21–30 |
+| Page   | Products |
+| ------ | -------- |
+| Page 1 | 1–10     |
+| Page 2 | 11–20    |
+| Page 3 | 21–30    |
 
 ---
 
@@ -342,20 +340,20 @@ await db.collection("products").updateOne(
   { name: "Laptop" },
   {
     $set: { price: 55000 },
-    $setOnInsert: { category: "Electronics" }
+    $setOnInsert: { category: "Electronics" },
   },
-  { upsert: true }
+  { upsert: true },
 );
 ```
 
 ### Important result properties
 
-| Property | Meaning |
-|---|---|
-| matchedCount | Number of matched documents |
-| modifiedCount | Number of modified documents |
+| Property      | Meaning                                     |
+| ------------- | ------------------------------------------- |
+| matchedCount  | Number of matched documents                 |
+| modifiedCount | Number of modified documents                |
 | upsertedCount | Number of documents inserted through upsert |
-| upsertedId | ID of the inserted document |
+| upsertedId    | ID of the inserted document                 |
 
 ---
 
@@ -470,7 +468,7 @@ export const createProduct = async (req, res, next) => {
 
     if (!name || !category || price == null || stock == null) {
       return res.status(400).json({
-        message: "All product fields are required"
+        message: "All product fields are required",
       });
     }
 
@@ -482,7 +480,7 @@ export const createProduct = async (req, res, next) => {
       stock < 0
     ) {
       return res.status(400).json({
-        message: "Invalid price or stock"
+        message: "Invalid price or stock",
       });
     }
 
@@ -492,12 +490,12 @@ export const createProduct = async (req, res, next) => {
       price,
       stock,
       status: "Active",
-      createdAt: new Date()
+      createdAt: new Date(),
     });
 
     res.status(201).json({
       message: "Product created successfully",
-      insertedId: result.insertedId
+      insertedId: result.insertedId,
     });
   } catch (error) {
     next(error);
@@ -511,38 +509,39 @@ export const createManyProducts = async (req, res, next) => {
 
     if (!Array.isArray(products) || products.length === 0) {
       return res.status(400).json({
-        message: "Provide a non-empty array of products"
+        message: "Provide a non-empty array of products",
       });
     }
 
-    const valid = products.every(product =>
-      product.name &&
-      product.category &&
-      typeof product.price === "number" &&
-      Number.isFinite(product.price) &&
-      product.price >= 0 &&
-      Number.isInteger(product.stock) &&
-      product.stock >= 0
+    const valid = products.every(
+      (product) =>
+        product.name &&
+        product.category &&
+        typeof product.price === "number" &&
+        Number.isFinite(product.price) &&
+        product.price >= 0 &&
+        Number.isInteger(product.stock) &&
+        product.stock >= 0,
     );
 
     if (!valid) {
       return res.status(400).json({
-        message: "Invalid product data"
+        message: "Invalid product data",
       });
     }
 
     const result = await getCollection().insertMany(
-      products.map(product => ({
+      products.map((product) => ({
         ...product,
         status: "Active",
-        createdAt: new Date()
-      }))
+        createdAt: new Date(),
+      })),
     );
 
     res.status(201).json({
       message: "Products inserted successfully",
       insertedCount: result.insertedCount,
-      insertedIds: result.insertedIds
+      insertedIds: result.insertedIds,
     });
   } catch (error) {
     next(error);
@@ -563,7 +562,7 @@ export const getProducts = async (req, res, next) => {
       limit > 100
     ) {
       return res.status(400).json({
-        message: "Page must be positive and limit must be between 1 and 100"
+        message: "Page must be positive and limit must be between 1 and 100",
       });
     }
 
@@ -591,13 +590,13 @@ export const getProducts = async (req, res, next) => {
       const allowedFields = ["name", "category", "price", "stock", "status"];
       const requestedFields = fields.split(",");
 
-      if (requestedFields.some(field => !allowedFields.includes(field))) {
+      if (requestedFields.some((field) => !allowedFields.includes(field))) {
         return res.status(400).json({
-          message: "Invalid projection field"
+          message: "Invalid projection field",
         });
       }
 
-      requestedFields.forEach(field => {
+      requestedFields.forEach((field) => {
         projection[field] = 1;
       });
 
@@ -618,7 +617,7 @@ export const getProducts = async (req, res, next) => {
 
     const [products, totalProducts] = await Promise.all([
       query.toArray(),
-      collection.countDocuments(filter)
+      collection.countDocuments(filter),
     ]);
 
     res.status(200).json({
@@ -626,7 +625,7 @@ export const getProducts = async (req, res, next) => {
       limit,
       totalProducts,
       totalPages: Math.ceil(totalProducts / limit),
-      products
+      products,
     });
   } catch (error) {
     next(error);
@@ -640,17 +639,17 @@ export const getProductById = async (req, res, next) => {
 
     if (!ObjectId.isValid(id)) {
       return res.status(400).json({
-        message: "Invalid product ID"
+        message: "Invalid product ID",
       });
     }
 
     const product = await getCollection().findOne({
-      _id: new ObjectId(id)
+      _id: new ObjectId(id),
     });
 
     if (!product) {
       return res.status(404).json({
-        message: "Product not found"
+        message: "Product not found",
       });
     }
 
@@ -667,7 +666,7 @@ export const updateProduct = async (req, res, next) => {
 
     if (!ObjectId.isValid(id)) {
       return res.status(400).json({
-        message: "Invalid product ID"
+        message: "Invalid product ID",
       });
     }
 
@@ -683,7 +682,7 @@ export const updateProduct = async (req, res, next) => {
 
     if (Object.keys(updateData).length === 0) {
       return res.status(400).json({
-        message: "No valid fields provided"
+        message: "No valid fields provided",
       });
     }
 
@@ -696,24 +695,24 @@ export const updateProduct = async (req, res, next) => {
         (!Number.isInteger(updateData.stock) || updateData.stock < 0))
     ) {
       return res.status(400).json({
-        message: "Invalid price or stock"
+        message: "Invalid price or stock",
       });
     }
 
     const result = await getCollection().updateOne(
       { _id: new ObjectId(id) },
-      { $set: updateData }
+      { $set: updateData },
     );
 
     if (result.matchedCount === 0) {
       return res.status(404).json({
-        message: "Product not found"
+        message: "Product not found",
       });
     }
 
     res.status(200).json({
       message: "Product updated successfully",
-      modifiedCount: result.modifiedCount
+      modifiedCount: result.modifiedCount,
     });
   } catch (error) {
     next(error);
@@ -728,19 +727,19 @@ export const updateProductsByCategory = async (req, res, next) => {
 
     if (!status) {
       return res.status(400).json({
-        message: "Status is required"
+        message: "Status is required",
       });
     }
 
     const result = await getCollection().updateMany(
       { category },
-      { $set: { status } }
+      { $set: { status } },
     );
 
     res.status(200).json({
       message: "Products updated",
       matchedCount: result.matchedCount,
-      modifiedCount: result.modifiedCount
+      modifiedCount: result.modifiedCount,
     });
   } catch (error) {
     next(error);
@@ -762,7 +761,7 @@ export const upsertProduct = async (req, res, next) => {
       stock < 0
     ) {
       return res.status(400).json({
-        message: "Valid name, category, price and stock are required"
+        message: "Valid name, category, price and stock are required",
       });
     }
 
@@ -772,10 +771,10 @@ export const upsertProduct = async (req, res, next) => {
         $set: { category, price, stock },
         $setOnInsert: {
           status: "Active",
-          createdAt: new Date()
-        }
+          createdAt: new Date(),
+        },
       },
-      { upsert: true }
+      { upsert: true },
     );
 
     res.status(200).json({
@@ -783,7 +782,7 @@ export const upsertProduct = async (req, res, next) => {
       matchedCount: result.matchedCount,
       modifiedCount: result.modifiedCount,
       upsertedCount: result.upsertedCount,
-      upsertedId: result.upsertedId
+      upsertedId: result.upsertedId,
     });
   } catch (error) {
     next(error);
@@ -797,22 +796,22 @@ export const deleteProduct = async (req, res, next) => {
 
     if (!ObjectId.isValid(id)) {
       return res.status(400).json({
-        message: "Invalid product ID"
+        message: "Invalid product ID",
       });
     }
 
     const result = await getCollection().deleteOne({
-      _id: new ObjectId(id)
+      _id: new ObjectId(id),
     });
 
     if (result.deletedCount === 0) {
       return res.status(404).json({
-        message: "Product not found"
+        message: "Product not found",
       });
     }
 
     res.status(200).json({
-      message: "Product deleted successfully"
+      message: "Product deleted successfully",
     });
   } catch (error) {
     next(error);
@@ -826,17 +825,17 @@ export const deleteProductsByCategory = async (req, res, next) => {
 
     if (!category) {
       return res.status(400).json({
-        message: "Category query parameter is required"
+        message: "Category query parameter is required",
       });
     }
 
     const result = await getCollection().deleteMany({
-      category
+      category,
     });
 
     res.status(200).json({
       message: "Products deleted successfully",
-      deletedCount: result.deletedCount
+      deletedCount: result.deletedCount,
     });
   } catch (error) {
     next(error);
@@ -860,7 +859,7 @@ import {
   updateProductsByCategory,
   upsertProduct,
   deleteProduct,
-  deleteProductsByCategory
+  deleteProductsByCategory,
 } from "../controllers/productController.js";
 
 const router = express.Router();
@@ -892,9 +891,10 @@ const errorHandler = (err, req, res, next) => {
 
   res.status(err.statusCode || 500).json({
     success: false,
-    message: err.statusCode && err.statusCode < 500
-      ? err.message
-      : "Internal Server Error"
+    message:
+      err.statusCode && err.statusCode < 500
+        ? err.message
+        : "Internal Server Error",
   });
 };
 
@@ -943,7 +943,7 @@ connectDB()
       console.log(`Server running on port ${PORT}`);
     });
   })
-  .catch(error => {
+  .catch((error) => {
     console.error("Database connection failed:", error);
     process.exit(1);
   });
@@ -1183,19 +1183,19 @@ Answer: MongoDB uses ObjectId as the default unique identifier for documents.
 
 # 14. Day 10 Summary
 
-| Topic | Status |
-|---|---|
-| insertOne() vs insertMany() | ✅ Completed |
-| find() vs findOne() | ✅ Completed |
-| Update Operators | ✅ Completed |
-| updateOne() vs updateMany() | ✅ Completed |
-| deleteOne() vs deleteMany() | ✅ Completed |
-| Projection | ✅ Completed |
-| Sorting and Limiting | ✅ Completed |
-| Pagination | ✅ Completed |
-| Upsert | ✅ Completed |
+| Topic                           | Status                       |
+| ------------------------------- | ---------------------------- |
+| insertOne() vs insertMany()     | ✅ Completed                 |
+| find() vs findOne()             | ✅ Completed                 |
+| Update Operators                | ✅ Completed                 |
+| updateOne() vs updateMany()     | ✅ Completed                 |
+| deleteOne() vs deleteMany()     | ✅ Completed                 |
+| Projection                      | ✅ Completed                 |
+| Sorting and Limiting            | ✅ Completed                 |
+| Pagination                      | ✅ Completed                 |
+| Upsert                          | ✅ Completed                 |
 | Advanced Product Management API | 📚 Project solution provided |
-| Postman Testing | 📚 Test cases provided |
+| Postman Testing                 | 📚 Test cases provided       |
 
 ## What I Learned Today
 
