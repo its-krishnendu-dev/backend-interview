@@ -22,10 +22,12 @@ By the end of Day 15, I learned:
 Indexing improves MongoDB query performance by allowing MongoDB to find documents without scanning the entire collection.
 
 **Without Index:**
+
 - MongoDB may scan every document.
 - This is called `COLLSCAN`.
 
 **With Index:**
+
 - MongoDB can locate matching documents using an index.
 - This is called `IXSCAN`.
 
@@ -111,7 +113,7 @@ userSchema.index({ email: 1 }, { unique: true });
 Supports text search.
 
 ```js
-productSchema.index({ name: 'text' });
+productSchema.index({ name: "text" });
 ```
 
 ### 5. Multikey Index
@@ -143,7 +145,7 @@ productSchema.index({
 
 ```js
 const products = await Product.find({
-  category: 'Electronics',
+  category: "Electronics",
 }).sort({ price: -1 });
 ```
 
@@ -189,12 +191,12 @@ const userSchema = new mongoose.Schema({
 
 ```js
 await User.create({
-  email: 'rahul@gmail.com',
+  email: "rahul@gmail.com",
 });
 
 // Trying to insert the same email again
 await User.create({
-  email: 'rahul@gmail.com',
+  email: "rahul@gmail.com",
 });
 ```
 
@@ -216,8 +218,8 @@ A text index allows searching words inside string fields.
 
 ```js
 productSchema.index({
-  name: 'text',
-  description: 'text',
+  name: "text",
+  description: "text",
 });
 ```
 
@@ -226,7 +228,7 @@ productSchema.index({
 ```js
 const products = await Product.find({
   $text: {
-    $search: 'laptop',
+    $search: "laptop",
   },
 });
 ```
@@ -235,10 +237,10 @@ const products = await Product.find({
 
 ```js
 const products = await Product.find(
-  { $text: { $search: 'laptop' } },
-  { score: { $meta: 'textScore' } }
+  { $text: { $search: "laptop" } },
+  { score: { $meta: "textScore" } },
 ).sort({
-  score: { $meta: 'textScore' },
+  score: { $meta: "textScore" },
 });
 ```
 
@@ -278,7 +280,7 @@ productSchema.index({ tags: 1 });
 
 ```js
 const products = await Product.find({
-  tags: 'electronics',
+  tags: "electronics",
 });
 ```
 
@@ -287,7 +289,7 @@ const products = await Product.find({
 ```js
 const products = await Product.find({
   tags: {
-    $all: ['electronics', 'office'],
+    $all: ["electronics", "office"],
   },
 });
 ```
@@ -307,38 +309,44 @@ const products = await Product.find({
 ### Example
 
 ```js
-db.users.find({
-  email: 'rahul@gmail.com'
-}).explain('executionStats');
+db.users
+  .find({
+    email: "rahul@gmail.com",
+  })
+  .explain("executionStats");
 ```
 
 ### Important Fields
 
-| Field | Meaning |
-|---|---|
-| COLLSCAN | Collection scan |
-| IXSCAN | Index scan |
-| totalDocsExamined | Documents examined |
-| nReturned | Documents returned |
-| executionTimeMillis | Execution time |
+| Field               | Meaning            |
+| ------------------- | ------------------ |
+| COLLSCAN            | Collection scan    |
+| IXSCAN              | Index scan         |
+| totalDocsExamined   | Documents examined |
+| nReturned           | Documents returned |
+| executionTimeMillis | Execution time     |
 
 ### Compare Before and After Indexing
 
 ```js
 // Before indexing
-db.users.find({
-  email: 'rahul@gmail.com'
-}).explain('executionStats');
+db.users
+  .find({
+    email: "rahul@gmail.com",
+  })
+  .explain("executionStats");
 
 // Create index
 db.users.createIndex({
-  email: 1
+  email: 1,
 });
 
 // After indexing
-db.users.find({
-  email: 'rahul@gmail.com'
-}).explain('executionStats');
+db.users
+  .find({
+    email: "rahul@gmail.com",
+  })
+  .explain("executionStats");
 ```
 
 **Remember:** `explain()` helps us analyze query execution. An index does not guarantee that MongoDB will always use it.
@@ -366,10 +374,12 @@ productSchema.index({
 
 // Efficient query pattern
 const products = await Product.find({
-  category: 'Electronics',
-}).sort({
-  price: -1,
-}).limit(10);
+  category: "Electronics",
+})
+  .sort({
+    price: -1,
+  })
+  .limit(10);
 ```
 
 ---
@@ -458,15 +468,15 @@ npm install
 **File: `config/db.js`**
 
 ```js
-import mongoose from 'mongoose';
+import mongoose from "mongoose";
 
 const connectDB = async () => {
   try {
     await mongoose.connect(process.env.MONGO_URI);
 
-    console.log('MongoDB connected');
+    console.log("MongoDB connected");
   } catch (error) {
-    console.log('Database connection failed:', error.message);
+    console.log("Database connection failed:", error.message);
     process.exit(1);
   }
 };
@@ -495,7 +505,7 @@ node_modules/
 **File: `models/Product.js`**
 
 ```js
-import mongoose from 'mongoose';
+import mongoose from "mongoose";
 
 const productSchema = new mongoose.Schema(
   {
@@ -532,7 +542,7 @@ const productSchema = new mongoose.Schema(
       default: [],
     },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 // Compound index
@@ -543,8 +553,8 @@ productSchema.index({
 
 // Text index
 productSchema.index({
-  name: 'text',
-  description: 'text',
+  name: "text",
+  description: "text",
 });
 
 // Multikey index
@@ -552,7 +562,7 @@ productSchema.index({
   tags: 1,
 });
 
-const Product = mongoose.model('Product', productSchema);
+const Product = mongoose.model("Product", productSchema);
 
 export default Product;
 ```
@@ -564,19 +574,12 @@ The `sku` field creates a unique index through `unique: true`.
 **File: `controllers/productController.js`**
 
 ```js
-import Product from '../models/Product.js';
+import Product from "../models/Product.js";
 
 // Create product
 export const createProduct = async (req, res, next) => {
   try {
-    const {
-      name,
-      description,
-      sku,
-      category,
-      price,
-      tags,
-    } = req.body;
+    const { name, description, sku, category, price, tags } = req.body;
 
     const product = await Product.create({
       name,
@@ -599,13 +602,7 @@ export const createProduct = async (req, res, next) => {
 // Get all products
 export const getProducts = async (req, res, next) => {
   try {
-    const {
-      category,
-      sort,
-      page = 1,
-      limit = 10,
-      tag,
-    } = req.query;
+    const { category, sort, page = 1, limit = 10, tag } = req.query;
 
     const pageNumber = Math.max(1, Number(page) || 1);
     const limitNumber = Math.min(100, Math.max(1, Number(limit) || 10));
@@ -616,7 +613,7 @@ export const getProducts = async (req, res, next) => {
     if (tag) filter.tags = tag;
 
     const products = await Product.find(filter)
-      .sort(sort === 'price' ? { price: 1 } : { price: -1 })
+      .sort(sort === "price" ? { price: 1 } : { price: -1 })
       .skip((pageNumber - 1) * limitNumber)
       .limit(limitNumber);
 
@@ -637,7 +634,7 @@ export const searchProducts = async (req, res, next) => {
 
     if (!search) {
       return res.status(400).json({
-        message: 'Search keyword is required',
+        message: "Search keyword is required",
       });
     }
 
@@ -661,7 +658,7 @@ export const getProductById = async (req, res, next) => {
 
     if (!product) {
       return res.status(404).json({
-        message: 'Product not found',
+        message: "Product not found",
       });
     }
 
@@ -677,18 +674,14 @@ export const getProductById = async (req, res, next) => {
 // Update product
 export const updateProduct = async (req, res, next) => {
   try {
-    const product = await Product.findByIdAndUpdate(
-      req.params.id,
-      req.body,
-      {
-        new: true,
-        runValidators: true,
-      }
-    );
+    const product = await Product.findByIdAndUpdate(req.params.id, req.body, {
+      new: true,
+      runValidators: true,
+    });
 
     if (!product) {
       return res.status(404).json({
-        message: 'Product not found',
+        message: "Product not found",
       });
     }
 
@@ -708,13 +701,13 @@ export const deleteProduct = async (req, res, next) => {
 
     if (!product) {
       return res.status(404).json({
-        message: 'Product not found',
+        message: "Product not found",
       });
     }
 
     res.status(200).json({
       success: true,
-      message: 'Product deleted successfully',
+      message: "Product deleted successfully",
     });
   } catch (error) {
     next(error);
@@ -727,7 +720,7 @@ export const deleteProduct = async (req, res, next) => {
 **File: `routes/productRoutes.js`**
 
 ```js
-import express from 'express';
+import express from "express";
 
 import {
   createProduct,
@@ -736,22 +729,22 @@ import {
   getProductById,
   updateProduct,
   deleteProduct,
-} from '../controllers/productController.js';
+} from "../controllers/productController.js";
 
 const router = express.Router();
 
-router.post('/', createProduct);
+router.post("/", createProduct);
 
-router.get('/', getProducts);
+router.get("/", getProducts);
 
 // Keep search route before /:id
-router.get('/search', searchProducts);
+router.get("/search", searchProducts);
 
-router.get('/:id', getProductById);
+router.get("/:id", getProductById);
 
-router.patch('/:id', updateProduct);
+router.patch("/:id", updateProduct);
 
-router.delete('/:id', deleteProduct);
+router.delete("/:id", deleteProduct);
 
 export default router;
 ```
@@ -767,11 +760,11 @@ const errorHandler = (err, req, res, next) => {
   if (err.code === 11000) {
     return res.status(409).json({
       success: false,
-      message: 'Duplicate SKU. Product already exists.',
+      message: "Duplicate SKU. Product already exists.",
     });
   }
 
-  if (err.name === 'ValidationError' || err.name === 'CastError') {
+  if (err.name === "ValidationError" || err.name === "CastError") {
     return res.status(400).json({
       success: false,
       message: err.message,
@@ -780,7 +773,7 @@ const errorHandler = (err, req, res, next) => {
 
   res.status(err.statusCode || 500).json({
     success: false,
-    message: 'Internal server error',
+    message: "Internal server error",
   });
 };
 
@@ -792,12 +785,12 @@ export default errorHandler;
 **File: `app.js`**
 
 ```js
-import express from 'express';
-import dotenv from 'dotenv';
+import express from "express";
+import dotenv from "dotenv";
 
-import connectDB from './config/db.js';
-import productRoutes from './routes/productRoutes.js';
-import errorHandler from './middleware/errorHandler.js';
+import connectDB from "./config/db.js";
+import productRoutes from "./routes/productRoutes.js";
+import errorHandler from "./middleware/errorHandler.js";
 
 dotenv.config();
 
@@ -806,18 +799,18 @@ const app = express();
 app.use(express.json());
 
 // Root route
-app.get('/', (req, res) => {
+app.get("/", (req, res) => {
   res.json({
-    message: 'Product API is running',
+    message: "Product API is running",
   });
 });
 
 // Product routes
-app.use('/api/products', productRoutes);
+app.use("/api/products", productRoutes);
 
 // 404 handler
 app.use((req, res, next) => {
-  const error = new Error('Route not found');
+  const error = new Error("Route not found");
   error.statusCode = 404;
   next(error);
 });
@@ -830,7 +823,7 @@ const startServer = async () => {
   await connectDB();
 
   app.listen(process.env.PORT || 5000, () => {
-    console.log('Server running');
+    console.log("Server running");
   });
 };
 
@@ -1010,4 +1003,4 @@ No. Indexes improve suitable read queries but add storage and write costs.
 
 **Progress: 15 / 45 Days Completed**
 
-*Note: The project code is provided. Run the application and test every endpoint in Postman before marking the practical project complete.*
+_Note: The project code is provided. Run the application and test every endpoint in Postman before marking the practical project complete._
